@@ -1,3 +1,19 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+/* Le mode sombre suit la classe `.dark` posée sur <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Jetons de design de la Bibliothèque de Babel */
+@theme {
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-mono: 'Cascadia Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-parchemin: oklch(0.98 0.008 82);
+  --color-encre: oklch(0.2 0.015 55);
+  --color-cuivre: oklch(0.53 0.14 55);
+  --color-or: oklch(0.79 0.14 82);
+}
+
+/* Champ de saisie réutilisable pour tous les formulaires */
+@utility saisie {
+  @apply block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 shadow-xs placeholder:text-zinc-400 focus:border-cuivre focus:outline-2 focus:outline-cuivre/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100;
+}
