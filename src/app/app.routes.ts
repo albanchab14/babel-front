@@ -9,6 +9,28 @@ export const routes: Routes = [
     title: 'Lecture · La Bibliothèque de Babel',
   },
   {
+    path: 'recherche',
+    loadComponent: () => import('./pages/recherche/recherche').then((m) => m.Recherche),
+    title: 'Recherche · La Bibliothèque de Babel',
+  },
+  {
+    path: 'reseau',
+    loadComponent: () => import('./pages/reseau/reseau').then((m) => m.Reseau),
+    title: 'Réseau · La Bibliothèque de Babel',
+  },
+  {
+    path: 'reseau/:identifiant',
+    loadComponent: () =>
+      import('./pages/reseau/bibliotheque-detail').then((m) => m.BibliothequeDetail),
+    title: 'Bibliothèque · La Bibliothèque de Babel',
+  },
+  {
+    path: 'reseau/:identifiant/collections/:id',
+    loadComponent: () =>
+      import('./pages/reseau/collection-publique').then((m) => m.CollectionPublique),
+    title: 'Collection publique · La Bibliothèque de Babel',
+  },
+  {
     path: 'l/:slug',
     loadComponent: () => import('./pages/lien-court/lien-court').then((m) => m.LienCourtPage),
     title: 'Lien court · La Bibliothèque de Babel',
