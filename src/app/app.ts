@@ -1,12 +1,14 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { InfosStore } from './api/infos';
+import { Navbar } from './layout/navbar';
+import { Toasts } from './ui/toasts';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [RouterOutlet, Navbar, Toasts],
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('babel-front');
+  protected readonly infosStore = inject(InfosStore);
 }
