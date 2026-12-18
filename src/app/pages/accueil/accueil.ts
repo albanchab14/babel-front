@@ -14,103 +14,142 @@ import { Notifications } from '../../ui/notifications';
   selector: 'app-accueil',
   imports: [RouterLink, FormsModule, DatePipe, Alerte],
   template: `
-    <section
-      class="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs sm:p-10 dark:border-zinc-800 dark:bg-zinc-900"
-    >
-      <p class="font-mono text-xs tracking-widest text-cuivre uppercase dark:text-or">
-        {{ infosStore.infos()?.identifiant ?? 'alban-babel' }} · Contrat v{{
-          infosStore.infos()?.contrat ?? '1.1.0'
-        }}
-      </p>
-      <h1 class="mt-2 font-display text-3xl font-bold sm:text-5xl">
-        {{ infosStore.infos()?.nom ?? 'La Bibliothèque de Babel' }}
-      </h1>
-      <p class="mt-3 max-w-2xl text-zinc-600 dark:text-zinc-400">
-        {{
-          infosStore.infos()?.description ||
-            'Explorez toutes les pages possibles de 3 200 caractères, recherchez un passage localement ou à travers tout le réseau, et collectionnez vos trouvailles.'
-        }}
-      </p>
+    <section class="carte relative overflow-hidden p-5 sm:p-9">
+      <!-- Filigrane hexagonal discret en coin supérieur droit -->
+      <svg
+        class="pointer-events-none absolute -top-10 -right-10 hidden size-56 text-cuivre/[0.07] sm:block dark:text-or/[0.07]"
+        viewBox="0 0 120 120"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+      >
+        <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" />
+        <polygon points="60,22 94,41 94,79 60,98 26,79 26,41" />
+        <circle cx="60" cy="60" r="7" />
+      </svg>
 
-      @if (infosStore.erreur(); as err) {
-        <app-alerte class="mt-4 block" type="erreur">{{ err }}</app-alerte>
-      }
+      <div class="relative">
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full border border-cuivre/25 bg-cuivre/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-cuivre dark:border-or/30 dark:bg-or/10 dark:text-or"
+          >
+            {{ infosStore.infos()?.identifiant ?? 'alban-babel' }}
+          </span>
+          <span class="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+            Contrat v{{ infosStore.infos()?.contrat ?? '1.1.0' }} · 3 200 car. / page
+          </span>
+        </div>
 
-      <div class="mt-6 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          class="rounded-lg bg-cuivre px-4 py-2.5 text-sm font-semibold text-white hover:bg-cuivre/90 disabled:opacity-50"
-          [disabled]="chargementHasard()"
-          (click)="ouvrirHasard()"
+        <h1 class="mt-3 font-display text-3xl leading-tight font-bold tracking-tight sm:text-5xl">
+          {{ infosStore.infos()?.nom ?? 'La Bibliothèque de Babel' }}
+        </h1>
+        <p class="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-300">
+          {{
+            infosStore.infos()?.description ||
+              'Explorez toutes les pages possibles de 3 200 caractères, recherchez un passage localement ou à travers tout le réseau, et collectionnez vos trouvailles.'
+          }}
+        </p>
+
+        @if (infosStore.erreur(); as err) {
+          <app-alerte class="mt-4 block" type="erreur">{{ err }}</app-alerte>
+        }
+
+        <div class="mt-6 grid gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+          <button
+            type="button"
+            class="btn-primaire w-full sm:w-auto"
+            [disabled]="chargementHasard()"
+            (click)="ouvrirHasard()"
+          >
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" />
+              <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" />
+              <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" />
+              <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" />
+            </svg>
+            {{ chargementHasard() ? 'Tirage en cours…' : 'Ouvrir une page au hasard' }}
+          </button>
+
+          <a routerLink="/recherche" class="btn-secondaire w-full sm:w-auto">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            Rechercher un texte
+          </a>
+
+          <a routerLink="/reseau" class="btn-secondaire w-full sm:w-auto">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+            </svg>
+            Explorer le réseau
+          </a>
+        </div>
+
+        <form
+          class="mt-6 flex flex-col gap-2 border-t border-sable/70 pt-5 sm:flex-row sm:items-center dark:border-nuit-bord"
+          (ngSubmit)="allerAdresse()"
         >
-          {{ chargementHasard() ? 'Tirage…' : '🎲 Ouvrir une page au hasard' }}
-        </button>
-
-        <a
-          routerLink="/recherche"
-          class="rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-        >
-          🔎 Rechercher un texte
-        </a>
-
-        <a
-          routerLink="/reseau"
-          class="rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-        >
-          🌐 Explorer le réseau
-        </a>
+          <input
+            type="text"
+            name="adresseDirecte"
+            [(ngModel)]="adresseDirecte"
+            class="saisie font-mono sm:max-w-md sm:text-xs"
+            placeholder="Aller à une adresse (ex : 0-w1-s1-v1:1)"
+            aria-label="Adresse Babel directe"
+          />
+          <button
+            type="submit"
+            class="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-encre px-5 py-2.5 text-sm font-semibold text-velin transition hover:bg-encre/90 sm:min-h-10 sm:w-auto dark:bg-or dark:text-nuit dark:hover:bg-or/90"
+          >
+            Ouvrir la page
+          </button>
+        </form>
       </div>
-
-      <form class="mt-6 flex flex-wrap gap-2" (ngSubmit)="allerAdresse()">
-        <input
-          type="text"
-          name="adresseDirecte"
-          [(ngModel)]="adresseDirecte"
-          class="saisie max-w-md font-mono text-xs"
-          placeholder="Aller directement à une adresse (ex : 0-w1-s1-v1:1)"
-          aria-label="Adresse Babel directe"
-        />
-        <button
-          type="submit"
-          class="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
-        >
-          Ouvrir
-        </button>
-      </form>
     </section>
 
-    <div class="mt-10 grid gap-8 lg:grid-cols-2">
+    <div class="mt-8 grid gap-6 sm:mt-10 lg:grid-cols-2 lg:gap-8">
       <section>
-        <div class="flex items-baseline justify-between">
-          <h2 class="font-display text-2xl font-bold">Pages populaires</h2>
+        <div class="flex items-baseline justify-between gap-2">
+          <div>
+            <p class="etiquette-archive">Classement</p>
+            <h2 class="font-display text-2xl font-bold">Pages populaires</h2>
+          </div>
           <a
             [routerLink]="['/reseau', infosStore.identifiantLocal()]"
-            class="text-xs font-medium text-cuivre hover:underline dark:text-or"
+            class="shrink-0 text-xs font-semibold text-cuivre hover:underline dark:text-or"
           >
             Tout voir →
           </a>
         </div>
 
         @if (chargement()) {
-          <p class="mt-4 text-sm text-zinc-500">Chargement…</p>
+          <div class="mt-4 space-y-2">
+            @for (i of [1, 2, 3]; track i) {
+              <div class="h-12 animate-pulse rounded-xl bg-sable/50 dark:bg-nuit-carte"></div>
+            }
+          </div>
         } @else if (populaires().length === 0) {
           <p
-            class="mt-4 rounded-xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-500 dark:border-zinc-700"
+            class="mt-4 rounded-2xl border border-dashed border-sable p-6 text-sm text-zinc-500 dark:border-nuit-bord dark:text-zinc-400"
           >
             Aucune page notée pour l'instant. Soyez le premier à voter ou poser un marque-page !
           </p>
         } @else {
-          <ul class="mt-4 space-y-2">
+          <ul class="mt-4 space-y-2.5">
             @for (p of populaires(); track p.bibliotheque + ':' + p.adresse) {
               <li>
                 <a
                   [routerLink]="['/pages', p.adresse]"
                   [queryParams]="{ bibliotheque: p.bibliotheque }"
-                  class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm hover:border-cuivre dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-or"
+                  class="carte flex min-h-12 items-center justify-between gap-3 px-4 py-3 text-sm transition hover:-translate-y-0.5 hover:border-cuivre dark:hover:border-or"
                 >
                   <span class="truncate font-mono text-xs">{{ p.adresse }}</span>
                   <span
-                    class="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+                    class="shrink-0 rounded-full bg-cuivre/12 px-2.5 py-0.5 font-mono text-xs font-semibold text-cuivre dark:bg-or/15 dark:text-or"
                   >
                     Score {{ p.score }}
                   </span>
@@ -122,21 +161,28 @@ import { Notifications } from '../../ui/notifications';
       </section>
 
       <section>
-        <div class="flex items-baseline justify-between">
-          <h2 class="font-display text-2xl font-bold">Collections publiques</h2>
+        <div class="flex items-baseline justify-between gap-2">
+          <div>
+            <p class="etiquette-archive">Sélections</p>
+            <h2 class="font-display text-2xl font-bold">Collections publiques</h2>
+          </div>
           <a
             [routerLink]="['/reseau', infosStore.identifiantLocal()]"
-            class="text-xs font-medium text-cuivre hover:underline dark:text-or"
+            class="shrink-0 text-xs font-semibold text-cuivre hover:underline dark:text-or"
           >
-            Toutes les collections →
+            Tout voir →
           </a>
         </div>
 
         @if (chargement()) {
-          <p class="mt-4 text-sm text-zinc-500">Chargement…</p>
+          <div class="mt-4 space-y-3">
+            @for (i of [1, 2]; track i) {
+              <div class="h-24 animate-pulse rounded-2xl bg-sable/50 dark:bg-nuit-carte"></div>
+            }
+          </div>
         } @else if (collections().length === 0) {
           <p
-            class="mt-4 rounded-xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-500 dark:border-zinc-700"
+            class="mt-4 rounded-2xl border border-dashed border-sable p-6 text-sm text-zinc-500 dark:border-nuit-bord dark:text-zinc-400"
           >
             Aucune collection publique pour le moment.
           </p>
@@ -146,18 +192,22 @@ import { Notifications } from '../../ui/notifications';
               <li>
                 <a
                   [routerLink]="['/reseau', infosStore.identifiantLocal(), 'collections', col.id]"
-                  class="block rounded-xl border border-zinc-200 bg-white p-4 hover:border-cuivre dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-or"
+                  class="carte block p-4 transition hover:-translate-y-0.5 hover:border-cuivre dark:hover:border-or"
                 >
                   <div class="flex items-center justify-between gap-2">
-                    <h3 class="font-semibold">{{ col.nom }}</h3>
-                    <span class="text-xs text-zinc-500">{{ col.nombre_pages }} page(s)</span>
+                    <h3 class="font-display text-lg font-semibold">{{ col.nom }}</h3>
+                    <span
+                      class="shrink-0 rounded-full bg-parchemin px-2.5 py-0.5 font-mono text-[11px] text-zinc-600 dark:bg-nuit dark:text-zinc-300"
+                    >
+                      {{ col.nombre_pages }} page(s)
+                    </span>
                   </div>
                   @if (col.description) {
-                    <p class="mt-1 line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
+                    <p class="mt-1.5 line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
                       {{ col.description }}
                     </p>
                   }
-                  <p class="mt-2 text-xs text-zinc-400">
+                  <p class="mt-2.5 font-mono text-[11px] text-zinc-400">
                     Mise à jour le {{ col.maj_le | date: 'mediumDate' }}
                   </p>
                 </a>

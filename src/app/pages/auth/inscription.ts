@@ -11,10 +11,9 @@ import { Notifications } from '../../ui/notifications';
   selector: 'app-inscription',
   imports: [FormsModule, RouterLink, Alerte],
   template: `
-    <section
-      class="mx-auto max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
-    >
-      <h1 class="font-display text-3xl font-bold">Créer un compte</h1>
+    <section class="carte mx-auto max-w-md p-5 sm:p-7">
+      <p class="etiquette-archive">Nouveau lecteur</p>
+      <h1 class="mt-1 font-display text-3xl font-bold">Créer un compte</h1>
 
       @if (infosStore.infos()?.inscriptions_ouvertes === false) {
         <app-alerte class="mt-4 block" type="info">
@@ -28,7 +27,7 @@ import { Notifications } from '../../ui/notifications';
 
       <form class="mt-5 space-y-4" (ngSubmit)="soumettre()">
         <div>
-          <label class="mb-1 block text-xs font-medium" for="reg-pseudo">Pseudo</label>
+          <label class="mb-1 block text-xs font-semibold" for="reg-pseudo">Pseudo</label>
           <input
             id="reg-pseudo"
             type="text"
@@ -43,7 +42,7 @@ import { Notifications } from '../../ui/notifications';
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-medium" for="reg-email">Email</label>
+          <label class="mb-1 block text-xs font-semibold" for="reg-email">Email</label>
           <input
             id="reg-email"
             type="email"
@@ -58,7 +57,7 @@ import { Notifications } from '../../ui/notifications';
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-medium" for="reg-password">
+          <label class="mb-1 block text-xs font-semibold" for="reg-password">
             Mot de passe (min {{ infosStore.infos()?.limites.mot_de_passe_min ?? 8 }} caractères)
           </label>
           <input
@@ -74,16 +73,12 @@ import { Notifications } from '../../ui/notifications';
           }
         </div>
 
-        <button
-          type="submit"
-          class="w-full rounded-lg bg-cuivre py-2.5 text-sm font-semibold text-white hover:bg-cuivre/90 disabled:opacity-50"
-          [disabled]="enCours()"
-        >
-          {{ enCours() ? 'Création…' : 'S'inscrire' }}
+        <button type="submit" class="btn-primaire w-full" [disabled]="enCours()">
+          {{ enCours() ? 'Création…' : "S'inscrire" }}
         </button>
       </form>
 
-      <p class="mt-5 text-xs text-zinc-500">
+      <p class="mt-5 text-xs text-zinc-500 dark:text-zinc-400">
         Déjà inscrit ?
         <a routerLink="/connexion" class="font-semibold text-cuivre hover:underline dark:text-or">
           Se connecter
