@@ -42,3 +42,15 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+*.local
+
+# Notes locales et fichiers d'assistants IA (jamais versionnés)
+CLAUDE.md
+AGENTS.md
+CONTEXTE_CLAUDE.md
+rep.md
