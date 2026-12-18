@@ -3,17 +3,58 @@
 /* Le mode sombre suit la classe `.dark` posée sur <html> */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Jetons de design de la Bibliothèque de Babel */
+/* Jetons de design « Archival Hex » — Bibliothèque de Babel */
 @theme {
-  --font-display: Georgia, 'Times New Roman', serif;
-  --font-mono: 'Cascadia Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --color-parchemin: oklch(0.98 0.008 82);
-  --color-encre: oklch(0.2 0.015 55);
-  --color-cuivre: oklch(0.53 0.14 55);
-  --color-or: oklch(0.79 0.14 82);
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Mode clair : papier parchemin, vélin chaud, encre profonde, cuivre brûlé et vert bibliothèque */
+  --color-parchemin: oklch(0.962 0.013 78);
+  --color-velin: oklch(0.992 0.005 80);
+  --color-sable: oklch(0.875 0.018 75);
+  --color-sable-clair: oklch(0.935 0.012 78);
+  --color-encre: oklch(0.2 0.018 52);
+  --color-cuivre: oklch(0.51 0.145 42);
+  --color-or: oklch(0.81 0.13 82);
+  --color-foret: oklch(0.45 0.095 162);
+
+  /* Mode sombre : obsidienne chaude et cartes ardoise */
+  --color-nuit: oklch(0.155 0.012 55);
+  --color-nuit-carte: oklch(0.205 0.014 55);
+  --color-nuit-bord: oklch(0.29 0.016 58);
 }
 
-/* Champ de saisie réutilisable pour tous les formulaires */
+/* Trame hexagonale subtile rappelant l'architecture des galeries de Babel */
+.trame-hexagone {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 0 L56 16.33 L56 49 L28 65.33 L0 49 L0 16.33 Z M28 98 L56 81.67 M28 98 L0 81.67' fill='none' stroke='%238c6d4f' stroke-opacity='0.065' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 56px 98px;
+}
+
+.dark .trame-hexagone {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 0 L56 16.33 L56 49 L28 65.33 L0 49 L0 16.33 Z M28 98 L56 81.67 M28 98 L0 81.67' fill='none' stroke='%23e2be79' stroke-opacity='0.055' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* Champ de saisie mobile-first (16px sur mobile pour éviter le zoom auto iOS) */
 @utility saisie {
-  @apply block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 shadow-xs placeholder:text-zinc-400 focus:border-cuivre focus:outline-2 focus:outline-cuivre/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100;
+  @apply block min-h-11 w-full rounded-xl border border-sable bg-velin px-3.5 py-2.5 text-base text-encre shadow-2xs transition placeholder:text-zinc-400 focus:border-cuivre focus:outline-2 focus:outline-cuivre/25 sm:min-h-10 sm:py-2 sm:text-sm dark:border-nuit-bord dark:bg-nuit dark:text-sable-clair dark:focus:border-or dark:focus:outline-or/25;
+}
+
+/* Carte éditoriale d'archive */
+@utility carte {
+  @apply rounded-2xl border border-sable/90 bg-velin/95 shadow-xs backdrop-blur-xs dark:border-nuit-bord dark:bg-nuit-carte/95;
+}
+
+/* Boutons tactiles mobile-first */
+@utility btn-primaire {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cuivre px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-cuivre/90 active:scale-[0.99] disabled:opacity-50 sm:min-h-10;
+}
+
+@utility btn-secondaire {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sable bg-velin px-4 py-2.5 text-sm font-semibold text-encre transition hover:border-cuivre/60 hover:bg-parchemin active:scale-[0.99] disabled:opacity-45 sm:min-h-10 dark:border-nuit-bord dark:bg-nuit-carte dark:text-sable-clair dark:hover:border-or/60 dark:hover:bg-nuit;
+}
+
+/* Étiquette typographique en petites capitales monospace */
+@utility etiquette-archive {
+  @apply font-mono text-[11px] font-medium tracking-[0.14em] text-cuivre uppercase dark:text-or;
 }
