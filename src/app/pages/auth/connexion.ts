@@ -10,11 +10,10 @@ import { Notifications } from '../../ui/notifications';
   selector: 'app-connexion',
   imports: [FormsModule, RouterLink, Alerte],
   template: `
-    <section
-      class="mx-auto max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
-    >
-      <h1 class="font-display text-3xl font-bold">Connexion</h1>
-      <p class="mt-1 text-sm text-zinc-500">
+    <section class="carte mx-auto max-w-md p-5 sm:p-7">
+      <p class="etiquette-archive">Accès membre</p>
+      <h1 class="mt-1 font-display text-3xl font-bold">Connexion</h1>
+      <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
         Accédez à vos marque-pages, collections et annotations.
       </p>
 
@@ -24,7 +23,7 @@ import { Notifications } from '../../ui/notifications';
 
       <form class="mt-5 space-y-4" (ngSubmit)="soumettre()">
         <div>
-          <label class="mb-1 block text-xs font-medium" for="login-email">Email</label>
+          <label class="mb-1 block text-xs font-semibold" for="login-email">Email</label>
           <input
             id="login-email"
             type="email"
@@ -37,7 +36,7 @@ import { Notifications } from '../../ui/notifications';
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-medium" for="login-password">Mot de passe</label>
+          <label class="mb-1 block text-xs font-semibold" for="login-password">Mot de passe</label>
           <input
             id="login-password"
             type="password"
@@ -49,17 +48,14 @@ import { Notifications } from '../../ui/notifications';
           />
         </div>
 
-        <button
-          type="submit"
-          class="w-full rounded-lg bg-cuivre py-2.5 text-sm font-semibold text-white hover:bg-cuivre/90 disabled:opacity-50"
-          [disabled]="enCours()"
-        >
+        <button type="submit" class="btn-primaire w-full" [disabled]="enCours()">
           {{ enCours() ? 'Connexion…' : 'Se connecter' }}
         </button>
       </form>
 
-      <p class="mt-5 text-xs text-zinc-500 dark:text-zinc-400">
-        Compte admin seedé : <code>admin&#64;babel.test</code> / <code>password</code>.<br />
+      <p class="mt-5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        Compte admin seedé : <code class="font-mono">admin&#64;babel.test</code> /
+        <code class="font-mono">password</code>.<br />
         Pas encore de compte ?
         <a routerLink="/inscription" class="font-semibold text-cuivre hover:underline dark:text-or">
           Créer un compte

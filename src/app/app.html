@@ -1,19 +1,41 @@
 <div class="flex min-h-dvh flex-col">
   <app-navbar />
 
-  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-9">
     <router-outlet />
   </main>
 
   <footer
-    class="border-t border-zinc-200 py-5 text-center text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
+    class="mt-8 border-t border-sable/80 bg-velin/70 py-5 backdrop-blur-xs dark:border-nuit-bord dark:bg-nuit-carte/70"
   >
-    @if (infosStore.infos(); as info) {
-      {{ info.nom }} ({{ info.identifiant }}) · Contrat v{{ info.contrat }} · Algorithme
-      {{ info.algorithme }}
-    } @else {
-      La Bibliothèque de Babel · Application web Angular 22
-    }
+    <div
+      class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-center text-xs text-zinc-600 sm:flex-row sm:px-6 sm:text-left dark:text-zinc-400"
+    >
+      <div class="flex items-center gap-2">
+        <svg
+          class="size-4 text-cuivre dark:text-or"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          aria-hidden="true"
+        >
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+        </svg>
+        <span class="font-display font-semibold text-encre dark:text-sable-clair">
+          {{ infosStore.infos()?.nom ?? 'La Bibliothèque de Babel' }}
+        </span>
+      </div>
+
+      <p class="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+        @if (infosStore.infos(); as info) {
+          {{ info.identifiant }} · Contrat v{{ info.contrat }} · {{ info.algorithme }}
+        } @else {
+          Angular 22 · Tailwind 4 · OpenAPI 1.1.0
+        }
+      </p>
+    </div>
   </footer>
 </div>
 

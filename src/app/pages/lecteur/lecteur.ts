@@ -23,95 +23,111 @@ import { Notifications } from '../../ui/notifications';
   selector: 'app-lecteur',
   imports: [RouterLink, FormsModule, DatePipe, Alerte],
   template: `
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="min-w-0">
-        <p class="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-          Bibliothèque : <strong>{{ page()?.bibliotheque ?? bibliothequeEffective() }}</strong>
-          @if (coord(); as c) {
-            · Mur {{ c.mur }} · Étagère {{ c.etagere }} · Volume {{ c.volume }} · Page
-            {{ c.page }}/410
-          }
-        </p>
-        <h1 class="mt-1 truncate font-mono text-sm font-bold sm:text-base" [title]="adresse()">
-          {{ adresse() }}
-        </h1>
-      </div>
+    <!-- En-tête catalographique mobile-first -->
+    <div class="carte mb-4 p-4 sm:p-5">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="etiquette-archive">
+              {{ page()?.bibliotheque ?? bibliothequeEffective() }}
+            </span>
+            @if (coord(); as c) {
+              <span class="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                · Mur {{ c.mur }} · Étagère {{ c.etagere }} · Vol. {{ c.volume }} · p. {{ c.page }}/410
+              </span>
+            }
+          </div>
+          <h1
+            class="mt-1.5 font-mono text-xs font-semibold break-all text-encre sm:text-sm dark:text-sable-clair"
+            [title]="adresse()"
+          >
+            {{ adresse() }}
+          </h1>
+        </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          class="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          [disabled]="!adressePrecedente()"
-          [title]="
-            adressePrecedente()
-              ? 'Page précédente (F6)'
-              : 'Début de la bibliothèque (ERR_LIBRARY_LIMIT)'
-          "
-          (click)="allerVoisine(-1)"
-        >
-          ← Précédente
-        </button>
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <button
+            type="button"
+            class="btn-secondaire px-3 py-2 text-xs"
+            [disabled]="!adressePrecedente()"
+            [title]="
+              adressePrecedente()
+                ? 'Page précédente (F6)'
+                : 'Début de la bibliothèque (ERR_LIBRARY_LIMIT)'
+            "
+            (click)="allerVoisine(-1)"
+          >
+            ← Précédente
+          </button>
 
-        <button
-          type="button"
-          class="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          [disabled]="!adresseSuivante()"
-          [title]="
-            adresseSuivante() ? 'Page suivante (F6)' : 'Fin de la bibliothèque (ERR_LIBRARY_LIMIT)'
-          "
-          (click)="allerVoisine(1)"
-        >
-          Suivante →
-        </button>
+          <button
+            type="button"
+            class="btn-secondaire px-3 py-2 text-xs"
+            [disabled]="!adresseSuivante()"
+            [title]="
+              adresseSuivante() ? 'Page suivante (F6)' : 'Fin de la bibliothèque (ERR_LIBRARY_LIMIT)'
+            "
+            (click)="allerVoisine(1)"
+          >
+            Suivante →
+          </button>
 
-        <button
-          type="button"
-          class="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          (click)="copierAdresse()"
-        >
-          📋 Copier
-        </button>
+          <button
+            type="button"
+            class="btn-secondaire px-3 py-2 text-xs"
+            (click)="copierAdresse()"
+          >
+            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            Copier
+          </button>
 
-        <button
-          type="button"
-          class="rounded-lg bg-cuivre px-3 py-1.5 text-xs font-semibold text-white hover:bg-cuivre/90"
-          (click)="ouvrirHasard()"
-        >
-          🎲 Hasard
-        </button>
+          <button
+            type="button"
+            class="btn-primaire px-3 py-2 text-xs"
+            (click)="ouvrirHasard()"
+          >
+            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" />
+              <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" />
+            </svg>
+            Hasard
+          </button>
+        </div>
       </div>
     </div>
 
     @if (chargement()) {
-      <div class="h-96 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-800"></div>
+      <div class="h-96 animate-pulse rounded-2xl bg-sable/50 dark:bg-nuit-carte"></div>
     } @else if (erreur(); as err) {
       <app-alerte type="erreur">{{ err }}</app-alerte>
     } @else if (page(); as p) {
-      <!-- Barre d'actions : Votes, Marque-page, Collection, Lien court -->
-      <div
-        class="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
-      >
-        <div class="flex items-center gap-1.5">
+      <!-- Barre d'actions mobile-first : Votes, Marque-page, Collection, Lien court -->
+      <div class="carte mb-4 flex flex-wrap items-center gap-2 p-3 text-sm sm:px-4">
+        <div class="flex items-center gap-1">
           <button
             type="button"
-            class="rounded-lg border px-2.5 py-1 text-xs font-semibold transition"
+            class="inline-flex min-h-9 items-center rounded-lg border px-2.5 text-xs font-semibold transition"
             [class]="
               p.mon_vote === 1
-                ? 'border-emerald-600 bg-emerald-600 text-white'
-                : 'border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800'
+                ? 'border-foret bg-foret text-white'
+                : 'border-sable hover:bg-parchemin dark:border-nuit-bord dark:hover:bg-nuit'
             "
             (click)="basculerVote(1)"
           >
             ▲ +1
           </button>
-          <span class="px-1 font-mono text-sm font-bold">{{ p.score }}</span>
+          <span class="min-w-8 text-center font-mono text-sm font-bold">{{ p.score }}</span>
           <button
             type="button"
-            class="rounded-lg border px-2.5 py-1 text-xs font-semibold transition"
+            class="inline-flex min-h-9 items-center rounded-lg border px-2.5 text-xs font-semibold transition"
             [class]="
               p.mon_vote === -1
                 ? 'border-red-600 bg-red-600 text-white'
-                : 'border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800'
+                : 'border-sable hover:bg-parchemin dark:border-nuit-bord dark:hover:bg-nuit'
             "
             (click)="basculerVote(-1)"
           >
@@ -121,11 +137,11 @@ import { Notifications } from '../../ui/notifications';
 
         <button
           type="button"
-          class="rounded-lg border px-3 py-1 text-xs font-semibold transition"
+          class="inline-flex min-h-9 items-center rounded-lg border px-3 text-xs font-semibold transition"
           [class]="
             p.marque_page
               ? 'border-amber-500 bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-200'
-              : 'border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800'
+              : 'border-sable hover:bg-parchemin dark:border-nuit-bord dark:hover:bg-nuit'
           "
           (click)="basculerMarquePage()"
         >
@@ -133,11 +149,11 @@ import { Notifications } from '../../ui/notifications';
         </button>
 
         @if (auth.connecte() && mesCollections().length > 0) {
-          <div class="flex items-center gap-1.5">
+          <div class="flex w-full items-center gap-1.5 sm:w-auto">
             <select
               [(ngModel)]="collectionSelectionnee"
               name="collectionSelectionnee"
-              class="rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+              class="min-h-9 flex-1 rounded-lg border border-sable bg-velin px-2.5 py-1 text-xs sm:flex-none dark:border-nuit-bord dark:bg-nuit"
               aria-label="Choisir une collection"
             >
               <option value="">+ Ajouter à une collection…</option>
@@ -148,7 +164,7 @@ import { Notifications } from '../../ui/notifications';
             @if (collectionSelectionnee) {
               <button
                 type="button"
-                class="rounded-lg bg-cuivre px-2.5 py-1 text-xs font-semibold text-white"
+                class="min-h-9 rounded-lg bg-cuivre px-3 text-xs font-semibold text-white"
                 (click)="ajouterACollection()"
               >
                 Ajouter
@@ -159,19 +175,20 @@ import { Notifications } from '../../ui/notifications';
 
         <button
           type="button"
-          class="ml-auto rounded-lg border border-zinc-300 px-3 py-1 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          class="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-sable px-3 text-xs font-semibold transition hover:bg-parchemin sm:ml-auto sm:w-auto dark:border-nuit-bord dark:hover:bg-nuit"
           (click)="panneauPartage.set(!panneauPartage())"
         >
-          🔗 Partager / Lien court
+          <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+          Partager / Lien court
         </button>
       </div>
 
       @if (panneauPartage()) {
-        <form
-          class="mb-4 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
-          (ngSubmit)="creerLienCourt()"
-        >
-          <h2 class="text-sm font-semibold">Créer un lien court partageable</h2>
+        <form class="carte mb-4 p-4" (ngSubmit)="creerLienCourt()">
+          <h2 class="font-display text-base font-bold">Créer un lien court partageable</h2>
           <div class="mt-3 grid gap-3 sm:grid-cols-2">
             <div>
               <label class="mb-1 block text-xs text-zinc-500" for="passage-lien">
@@ -182,7 +199,7 @@ import { Notifications } from '../../ui/notifications';
                 type="text"
                 name="passageLien"
                 [(ngModel)]="passageLien"
-                class="saisie font-mono text-xs"
+                class="saisie font-mono sm:text-xs"
                 placeholder="ex : bonjour"
               />
             </div>
@@ -194,25 +211,24 @@ import { Notifications } from '../../ui/notifications';
                 id="cible-niveau"
                 name="cibleLivre"
                 [(ngModel)]="cibleLivre"
-                class="saisie text-xs"
+                class="saisie sm:text-xs"
               >
                 <option [ngValue]="false">Cette page uniquement</option>
                 <option [ngValue]="true">Le livre entier ({{ p.adresse_livre }})</option>
               </select>
             </div>
           </div>
-          <div class="mt-3 flex flex-wrap items-center gap-3">
-            <button
-              type="submit"
-              class="rounded-lg bg-cuivre px-4 py-1.5 text-xs font-semibold text-white hover:bg-cuivre/90"
-            >
+          <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+            <button type="submit" class="btn-primaire text-xs">
               Générer le lien court
             </button>
             @if (lienCreeUrl(); as url) {
-              <code class="rounded bg-zinc-100 px-2 py-1 text-xs dark:bg-zinc-800">{{ url }}</code>
+              <code class="break-all rounded-lg bg-parchemin px-2.5 py-1.5 font-mono text-xs dark:bg-nuit">
+                {{ url }}
+              </code>
               <button
                 type="button"
-                class="text-xs font-semibold text-cuivre hover:underline dark:text-or"
+                class="text-left text-xs font-semibold text-cuivre hover:underline dark:text-or"
                 (click)="copierLienCree()"
               >
                 Copier le lien
@@ -225,10 +241,10 @@ import { Notifications } from '../../ui/notifications';
       <!-- Surlignage F4 (localiser) -->
       @if (passage(); as term) {
         <div
-          class="mb-3 flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-400"
+          class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/80 bg-amber-50/80 px-3.5 py-2 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
         >
           <span>
-            Surlignage F4 pour « <code class="font-mono">{{ term }}</code> » :
+            Surlignage F4 pour « <code class="font-mono font-semibold">{{ term }}</code> » :
             {{
               localisation().trouve
                 ? 'trouvé (position ' + localisation().index + ')'
@@ -238,14 +254,20 @@ import { Notifications } from '../../ui/notifications';
         </div>
       }
 
-      <!-- Corps de la page : 3 200 caractères (40 lignes × 80 colonnes) -->
-      <article
-        class="overflow-x-auto rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
-      >
-        <pre
-          class="mx-auto w-[80ch] font-mono text-[13px] leading-relaxed tracking-normal break-all whitespace-pre-wrap text-zinc-900 dark:text-zinc-100"
-        >@for (seg of localisation().segments; track $index) {@if (seg.surligne) {<mark class="rounded bg-amber-300 px-0.5 text-zinc-950 dark:bg-amber-400">{{ seg.texte }}</mark>} @else {{{ seg.texte }}}}
+      <!-- Planche d'archive : 3 200 caractères (fluide sur mobile, 80 colonnes sur grand écran) -->
+      <article class="carte overflow-hidden">
+        <div
+          class="flex items-center justify-between border-b border-sable/80 bg-parchemin/60 px-4 py-2 font-mono text-[11px] text-zinc-500 sm:px-6 dark:border-nuit-bord dark:bg-nuit/50 dark:text-zinc-400"
+        >
+          <span>FOLIO BABEL · 3 200 CARACTÈRES</span>
+          <span class="hidden sm:inline">40 LIGNES × 80 COLONNES</span>
+        </div>
+        <div class="overflow-x-auto p-4 sm:p-6">
+          <pre
+            class="mx-auto w-full font-mono text-[12.5px] leading-relaxed tracking-normal break-all whitespace-pre-wrap text-encre sm:text-[13px] lg:w-[80ch] dark:text-sable-clair"
+          >@for (seg of localisation().segments; track $index) {@if (seg.surligne) {<mark class="rounded bg-amber-300 px-0.5 text-zinc-950 dark:bg-amber-400">{{ seg.texte }}</mark>} @else {{{ seg.texte }}}}
 </pre>
+        </div>
       </article>
 
       <!-- Saut rapide dans le volume (1..410) -->
