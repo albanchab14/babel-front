@@ -1,59 +1,87 @@
-# BabelFront
+# Bibliothèque de Babel — Application Web Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Application front-end Angular 22 + Tailwind CSS 4 pour la **Bibliothèque de Babel** (BUT MMI 3 · R5.05).
+Elle se branche sur la porte application (`/api/v1/app`) et le serveur WebSocket Laravel Reverb du back-end Laravel 13 livré en R5.06.
 
-## Development server
+## Prérequis
 
-To start a local development server, run:
+- **Node.js** `22.22+` ou `24.15+` (avec `npm`)
+- **Angular CLI** `22.3+` (`npm install -g @angular/cli`)
+- **Git**
+- **Back-end Babel (Laravel 13 · PHP 8.3+)** lancé en local sur `http://localhost:8000` (avec CORS autorisant `http://localhost:4200` et Reverb sur le port `8080` pour le temps réel)
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Pour vérifier vos versions :
 
 ```bash
-ng generate component component-name
+node -v
+npm -v
+ng version
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Installation
 
 ```bash
-ng generate --help
+git clone https://github.com/albanchab14/babel-front.git
+cd babel-front
+npm ci
 ```
 
-## Building
+## Variables d'environnement
 
-To build the project run:
+Le projet Angular ne contient aucun secret (aucune clé `BABEL_KEY` ni `REVERB_APP_SECRET` côté navigateur).
+La configuration de connexion à l'API et à Reverb se trouve dans `src/environments/environment.development.ts` (développement) et `src/environments/environment.ts` (production) :
+
+| Champ | Rôle | Valeur par défaut (dev) |
+|---|---|---|
+| `apiRoot` | Racine `/api` utilisée pour l'authentification des canaux WebSocket privés (`/api/broadcasting/auth`) | `http://localhost:8000/api` |
+| `apiUrl` | Préfixe `/api/v1` (inclut la route de test WebSocket `/ws-test`) | `http://localhost:8000/api/v1` |
+| `appApiUrl` | Porte application `/api/v1/app` (47 routes du contrat OpenAPI 1.1.0) | `http://localhost:8000/api/v1/app` |
+| `reverb.key` | Clé publique d'application Reverb (identique à `REVERB_APP_KEY` dans le `.env` Laravel — publique, jamais le secret) | *(à aligner avec votre `.env` Laravel)* |
+| `reverb.host` | Hôte du serveur WebSocket Reverb (`REVERB_HOST`) | `localhost` |
+| `reverb.port` | Port du serveur WebSocket Reverb (`REVERB_PORT`) | `8080` |
+| `reverb.forceTLS` | Passe en `wss://` si `REVERB_SCHEME=https` | `false` |
+
+> Si vous utilisez votre propre instance Laravel, vérifiez que `REVERB_APP_KEY` dans le `.env` du back-end correspond à `reverb.key` dans `src/environments/environment.development.ts`, et que `http://localhost:4200` est autorisé dans `config/cors.php`.
+
+## Lancer le projet
+
+1. Démarrer le back-end Laravel (API + Reverb + worker de queue) :
 
 ```bash
-ng build
+# Dans le dossier du projet back-end babel
+composer run dev
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+2. Démarrer l'application Angular :
 
 ```bash
-ng test
+npm start
 ```
 
-## Running end-to-end tests
+L'application est accessible sur `http://localhost:4200`.
 
-For end-to-end (e2e) testing, run:
+### Régénérer les types TypeScript depuis `openapi.yaml`
 
 ```bash
-ng e2e
+npx openapi-typescript chemin/vers/openapi.yaml -o src/app/api/schema.d.ts
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Lancer les tests
 
-## Additional Resources
+Exécuter les tests unitaires (Vitest) :
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```bash
+npx ng test --watch=false
+```
+
+Vérifier la compilation de production :
+
+```bash
+npx ng build
+```
+
+## Limites connues
+
+- **Rendu côté serveur (SSR)** : non encore activé ; prévu pour la séance réseau/SSR du 8 janvier.
+- **Dépendance au back-end local** : sans l'API Laravel démarrée sur `http://localhost:8000`, les vues nécessitant des données affichent un message d'erreur réseau. Si Laravel Reverb (`localhost:8080`) n'est pas démarré, la recherche sur le réseau bascule automatiquement sur un rafraîchissement périodique (polling toutes les 500 ms).
+- **Couverture de tests** : les tests unitaires couvrent actuellement le moteur navigateur (`localiser`, `voisine`), la lecture des erreurs API et l'intercepteur d'authentification ; des tests de composants restent à ajouter (suivis dans les issues).
